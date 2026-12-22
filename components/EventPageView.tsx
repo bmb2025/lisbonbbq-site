@@ -174,25 +174,41 @@ export const EventPageView: React.FC = () => {
   const hasPlaylist = !!displayEvent.playlist_url;
   const hasAfter = !!(displayEvent.album_url || displayEvent.review_url || displayEvent.show_photographer_card);
 
-  // 4h depois do evento terminar, a página fica só com o que ainda faz sentido
-  // (redes sociais, fotos/review e o código de referral): contagem, menu,
-  // dietas, como chegar, regras e playlist deixam de aparecer. Sem ends_at,
-  // assume-se que termina 6h depois do início.
+  // 4h depois do evento terminar, a página passa à versão pós-evento (EventPast):
+  // agradecimento, álbum, oferta e review. Sem ends_at, assume-se que termina 6h
+  // depois do início.
   const endsAt = displayEvent.ends_at
     ? new Date(displayEvent.ends_at).getTime()
     : new Date(displayEvent.starts_at).getTime() + 6 * 36e5;
   const isPast = Date.now() > endsAt + 4 * 36e5;
 
+  if (isPast) {
+    return (
+      <LangContext.Provider value={{ lang, setLang }}>
+        <div className="bg-bbq-cream text-bbq-black font-sans">
+          <meta name="robots" content="noindex, nofollow" />
+          <title>{displayEvent.title} · LisbonBBQ</title>
+          <EventTopBar event={displayEvent} showLangChip={!!event.translations?.en} isPast />
+          <EventHero event={displayEvent} isPast />
+          <EventThanks event={displayEvent} />
+          {displayEvent.offer_url ? <EventOffer url={displayEvent.offer_url} /> : <EventReferral event={displayEvent} />}
+          <EventPastMore event={displayEvent} />
+          <EventFooter />
+        </div>
+      </LangContext.Provider>
+    );
+  }
+
   let n = 0;
   const num = () => String(++n).padStart(2, '0');
-  const nEssential = isPast ? null : num();
-  const nMenu = hasMenu && !isPast ? num() : null;
+  const nEssential = num();
+  const nMenu = hasMenu ? num() : null;
   const nSocials = num();
-  const nDiet = isPast ? null : num();
-  const nBring = hasBring && !isPast ? num() : null;
-  const nChegar = hasChegar && !isPast ? num() : null;
-  const nRules = hasRules && !isPast ? num() : null;
-  const nPlaylist = hasPlaylist && !isPast ? num() : null;
+  const nDiet = num();
+  const nBring = hasBring ? num() : null;
+  const nChegar = hasChegar ? num() : null;
+  const nRules = hasRules ? num() : null;
+  const nPlaylist = hasPlaylist ? num() : null;
   const nAfter = hasAfter ? num() : null;
 
   return (
@@ -200,20 +216,20 @@ export const EventPageView: React.FC = () => {
       <div className="bg-bbq-cream text-bbq-black font-sans">
         <meta name="robots" content="noindex, nofollow" />
         <title>{displayEvent.title} · LisbonBBQ</title>
-        {!isPast && <WelcomeDrinkPopup event={displayEvent} />}
-        <EventTopBar event={displayEvent} showLangChip={!!event.translations?.en} isPast={isPast} />
-        <EventHero event={displayEvent} isPast={isPast} />
-        {!isPast && <EventCountdown event={displayEvent} />}
-        {nEssential && <EventEssential event={displayEvent} n={nEssential} />}
+        <WelcomeDrinkPopup event={displayEvent} />
+        <EventTopBar event={displayEvent} showLangChip={!!event.translations?.en} isPast={false} />
+        <EventHero event={displayEvent} isPast={false} />
+        <EventCountdown event={displayEvent} />
+        <EventEssential event={displayEvent} n={nEssential} />
         {nMenu && <EventMenu event={displayEvent} menuItems={displayMenuItems} n={nMenu} />}
-        {weather && !isPast && <EventWeather weather={weather} />}
+        {weather && <EventWeather weather={weather} />}
         <EventSocials event={displayEvent} n={nSocials} />
-        {nDiet && <EventDiet event={displayEvent} n={nDiet} />}
+        <EventDiet event={displayEvent} n={nDiet} />
         {nBring && <EventBring event={displayEvent} n={nBring} />}
         {nChegar && <EventGettingThere event={displayEvent} n={nChegar} />}
         {nRules && <EventRules event={displayEvent} n={nRules} />}
         {nPlaylist && <EventPlaylist event={displayEvent} n={nPlaylist} />}
-        {nAfter && <EventAfter event={displayEvent} n={nAfter} isPast={isPast} />}
+        {nAfter && <EventAfter event={displayEvent} n={nAfter} />}
         <EventReferral event={displayEvent} />
         <EventFooter />
       </div>
@@ -247,19 +263,23 @@ const EventHero: React.FC<{ event: EventRecord; isPast: boolean }> = ({ event, i
   const t = useT();
   const dateLabel = formatDate(event.starts_at, event.timezone, lang, { weekday: 'short', day: 'numeric', month: 'short' });
   const timeLabel = formatTime(event.starts_at, event.timezone, lang);
+  const pastPhoto = isPast && !!event.past_image_url;
+  const image = pastPhoto ? event.past_image_url : event.hero_image_url;
   return (
     <header className="relative border-b-4 border-bbq-black bg-bbq-black overflow-hidden">
-      {event.hero_image_url && (
-        <img src={event.hero_image_url} alt={event.title} className="w-full h-[clamp(300px,48vh,480px)] object-cover opacity-50" style={{ filter: 'saturate(.9) contrast(1.05)' }} loading="eager" fetchPriority="high" />
+      {image && (
+        <img src={image} alt={event.title} className={`w-full object-cover ${pastPhoto ? 'h-[clamp(420px,72vh,680px)]' : 'h-[clamp(300px,48vh,480px)] opacity-50'}`} style={pastPhoto ? undefined : { filter: 'saturate(.9) contrast(1.05)' }} loading="eager" fetchPriority="high" />
       )}
-      <div className="absolute inset-0 flex flex-col justify-end px-5 pb-9 pt-8">
-        <div className="max-w-[960px] mx-auto w-full">
+      {/* A foto do dia mostra-se a cores; só escurece por baixo do texto. */}
+      {pastPhoto && <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 via-45% to-transparent to-75%" />}
+      <div className="absolute inset-0 flex flex-col justify-end pb-9 pt-8">
+        <div className="max-w-[960px] mx-auto w-full px-5">
           <span className="inline-block bg-bbq-red text-white px-3 py-1.5 text-xs font-black uppercase tracking-widest mb-3.5">{isPast ? t('hero_tag_past') : event.hero_tag}</span>
-          <h1 className="text-bbq-cream font-black uppercase leading-[0.88] text-[clamp(36px,8vw,80px)] tracking-tight" style={{ textShadow: '5px 5px 0 rgba(0,0,0,.35)' }}>
+          <h1 className={`text-bbq-cream font-black uppercase tracking-tight ${pastPhoto ? 'leading-[0.95] text-[clamp(30px,5.6vw,60px)] text-balance' : 'leading-[0.88] text-[clamp(36px,8vw,80px)]'}`} style={{ textShadow: '5px 5px 0 rgba(0,0,0,.35)' }}>
             {event.title}
           </h1>
           <div className="mt-4 text-bbq-cream font-bold uppercase text-[clamp(14px,2.4vw,19px)] tracking-wide">
-            {dateLabel} · {timeLabel} · {event.venue_name}
+            {[dateLabel, isPast ? null : timeLabel, event.venue_name].filter(Boolean).join(' · ')}
           </div>
         </div>
       </div>
@@ -628,7 +648,7 @@ const EventPlaylist: React.FC<{ event: EventRecord; n: string }> = ({ event, n }
   );
 };
 
-const EventAfter: React.FC<{ event: EventRecord; n: string; isPast: boolean }> = ({ event, n, isPast }) => {
+const EventAfter: React.FC<{ event: EventRecord; n: string }> = ({ event, n }) => {
   const { lang } = useLang();
   const t = useT();
   const instagram = (event.socials || EVENT_SOCIALS).find(s => s.key === 'instagram');
@@ -637,14 +657,14 @@ const EventAfter: React.FC<{ event: EventRecord; n: string; isPast: boolean }> =
       <div className="max-w-[960px] mx-auto px-5">
         <div className="flex items-end gap-4 mb-8 flex-wrap">
           <span className="text-xs font-black bg-bbq-yellow text-bbq-black px-2.5 py-1.5 tracking-wider">{n}</span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-none text-bbq-yellow">{t(isPast ? 'after_heading_past' : 'after_heading')}</h2>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-none text-bbq-yellow">{t('after_heading')}</h2>
         </div>
         <div className="grid sm:grid-cols-2 gap-5">
           {event.album_url && (
             <div className="bg-[#242424] border-4 border-bbq-cream p-6" style={{ boxShadow: '4px 4px 0 #F4B41A' }}>
               <h3 className="text-bbq-yellow font-black uppercase text-sm mb-2.5"><Camera size={16} className="inline mr-1.5" />{t('album_heading')}</h3>
-              <p className="opacity-85 text-[15px]">{t(isPast ? 'album_body_past' : 'album_body')}</p>
-              <a href={event.album_url} target="_blank" rel="noopener" className={`${btnFlame} w-full mt-4`}>{t(isPast ? 'album_cta_past' : 'album_cta')}</a>
+              <p className="opacity-85 text-[15px]">{t('album_body')}</p>
+              <a href={event.album_url} target="_blank" rel="noopener" className={`${btnFlame} w-full mt-4`}>{t('album_cta')}</a>
             </div>
           )}
           {event.review_url && (
@@ -660,13 +680,6 @@ const EventAfter: React.FC<{ event: EventRecord; n: string; isPast: boolean }> =
               <h3 className="text-bbq-yellow font-black uppercase text-sm mb-2.5"><Instagram size={16} className="inline mr-1.5" />{t('instagram_heading')}</h3>
               <p className="opacity-85 text-[15px] mb-4">{t('instagram_body')}</p>
               <a href={instagram.url} target="_blank" rel="noopener" className={btnLight}>{t('follow_instagram')}</a>
-            </div>
-          )}
-          {isPast && event.playlist_url && (
-            <div className="bg-[#242424] border-4 border-bbq-cream p-6 text-center" style={{ boxShadow: '4px 4px 0 #F4B41A' }}>
-              <h3 className="text-bbq-yellow font-black uppercase text-sm mb-2.5"><Music size={16} className="inline mr-1.5" />{t('playlist_heading_past')}</h3>
-              <p className="opacity-85 text-[15px] mb-4">{t('playlist_body_past')}</p>
-              <a href={event.playlist_url} target="_blank" rel="noopener" className={btnLight}>{t('open_spotify')}</a>
             </div>
           )}
           {event.show_photographer_card && (
@@ -754,6 +767,77 @@ const EventReferral: React.FC<{ event: EventRecord }> = ({ event }) => {
             )}
           </>
         )}
+      </div>
+    </section>
+  );
+};
+
+// ─── Versão pós-evento ───────────────────────────────────────────────────────
+
+const EventThanks: React.FC<{ event: EventRecord }> = ({ event }) => {
+  const { lang } = useLang();
+  const t = useT();
+  return (
+    <section className="py-16 md:py-20 border-b-4 border-bbq-black">
+      <div className="max-w-[960px] mx-auto px-5">
+        <h2 className="text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight leading-none text-balance">{t('past_heading')}</h2>
+        <p className="mt-6 max-w-[620px] text-lg md:text-xl leading-relaxed">{event.past_message || t('past_message')}</p>
+        {event.album_url && (
+          <div className="mt-8">
+            <a href={event.album_url} target="_blank" rel="noopener" className={`${btnFlame} w-full sm:w-auto text-base sm:px-9 py-4.5`}><Camera size={20} /> {t('album_cta_past')}</a>
+            <p className="mt-4 max-w-[520px] text-[15px] opacity-75">{t('album_body_past')}</p>
+          </div>
+        )}
+        {event.show_photographer_card && (
+          <p className="mt-4 max-w-[520px] text-[15px] opacity-75">{t('photographer_body_prefix')}{event.photographer_available_at ? ` ${t('photographer_body_from')} ${formatDate(event.photographer_available_at, event.timezone, lang, { day: 'numeric', month: 'long' })}` : ''}.</p>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// Oferta geral do site (/oferta) em vez do código próprio do evento.
+const EventOffer: React.FC<{ url: string }> = ({ url }) => {
+  const { lang } = useLang();
+  const t = useT();
+  return (
+    <section className="py-16 bg-bbq-yellow border-b-4 border-bbq-black">
+      <div className="max-w-[960px] mx-auto px-5">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-none text-balance">{t('referral_heading')}</h2>
+        <p className="max-w-[560px] mt-5 mb-7 text-lg leading-relaxed">{t('offer_body')}</p>
+        <a href={lang === 'en' ? `${url}?lang=en` : url} className={`${btnDark} w-full sm:w-auto`}>{t('offer_cta')}</a>
+      </div>
+    </section>
+  );
+};
+
+const EventPastMore: React.FC<{ event: EventRecord }> = ({ event }) => {
+  const t = useT();
+  const instagram = (event.socials || EVENT_SOCIALS).find(s => s.key === 'instagram');
+  const items = [
+    event.review_url && { icon: <Star size={22} />, title: t('review_heading'), body: t('review_body'), cta: t('review_cta'), url: event.review_url },
+    instagram && { icon: <Instagram size={22} />, title: t('instagram_heading'), body: t('instagram_body'), cta: t('follow_instagram'), url: instagram.url },
+    event.playlist_url && { icon: <Music size={22} />, title: t('playlist_heading_past'), body: t('playlist_body_past'), cta: t('open_spotify'), url: event.playlist_url },
+  ].filter(Boolean) as { icon: React.ReactNode; title: string; body: string; cta: string; url: string }[];
+  if (!items.length) return null;
+  return (
+    <section className="py-16 bg-bbq-black text-bbq-cream">
+      <div className="max-w-[960px] mx-auto px-5">
+        <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-none text-bbq-yellow mb-6">{t('past_more_heading')}</h2>
+        <ul>
+          {items.map(i => (
+            <li key={i.url} className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 py-6 border-t-2 border-white/20">
+              <div className="flex gap-4 flex-1">
+                <span className="text-bbq-yellow flex-none pt-0.5">{i.icon}</span>
+                <div>
+                  <h3 className="font-black uppercase text-lg leading-tight">{i.title}</h3>
+                  <p className="mt-1.5 text-[15px] opacity-85 max-w-[460px]">{i.body}</p>
+                </div>
+              </div>
+              <a href={i.url} target="_blank" rel="noopener" className={`${btnLight} sm:w-[280px] flex-none`}>{i.cta}</a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
