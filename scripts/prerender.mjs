@@ -161,6 +161,19 @@ for (const route of routes) {
   console.log(`prerender: ${route.path} → ${outDir.replace(root + "/", "")}/index.html`);
 }
 
+// /oferta: página de destino das newsletters, fora do Google (noindex) e do
+// sitemap. Ficheiro próprio porque dist/index.html traz a homepage já desenhada,
+// que apareceria por instantes a quem abre o link do email.
+{
+  const blocks = [
+    `<title data-ssg>Código de oferta | LisbonBBQ</title>`,
+    `<meta data-ssg name="robots" content="noindex" />`,
+  ];
+  mkdirSync(join(dist, "oferta"), { recursive: true });
+  writeFileSync(join(dist, "oferta/index.html"), template.replace("</head>", `    ${blocks.join("\n    ")}\n</head>`));
+  console.log(`prerender: /oferta → dist/oferta/index.html`);
+}
+
 // dist/404.html (não dist/404/index.html): a Vercel serve este ficheiro com
 // status 404 real para qualquer pedido que não corresponda a nenhum rewrite
 // nem ficheiro estático (ver vercel.json — já não há um catch-all a devolver
