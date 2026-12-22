@@ -21,7 +21,6 @@ const COPY = {
     igPh: '@utilizador',
     email: 'O teu email',
     emailPh: 'nome@email.pt',
-    follows: 'Já sigo @lisbonbbq no Instagram',
     submit: 'Quero o meu código',
     sending: 'A enviar…',
     terms: 'Válido para 1 refeição, em eventos realizados até 31 de dezembro de 2027. Um código por pessoa e por evento. Confirmamos que segues @lisbonbbq quando usares o código.',
@@ -35,7 +34,6 @@ const COPY = {
     err: {
       invalid_email: 'Confirma o email: parece incompleto.',
       invalid_instagram: 'Confirma o utilizador do Instagram: só letras, números, pontos e _.',
-      must_follow: 'Para receberes o código, segue @lisbonbbq e marca a caixa.',
       instagram_used: 'Esta conta de Instagram já pediu um código com outro email. Se não foste tu, escreve para pitmasters@lisbonbbq.pt.',
       already_used: 'O código deste email já foi usado.',
       default: 'Não conseguimos enviar o código. Tenta outra vez daqui a pouco ou escreve para pitmasters@lisbonbbq.pt.',
@@ -52,7 +50,6 @@ const COPY = {
     igPh: '@yourname',
     email: 'Your email',
     emailPh: 'name@email.com',
-    follows: 'I follow @lisbonbbq on Instagram',
     submit: 'Send me my code',
     sending: 'Sending…',
     terms: 'Valid for 1 meal, on events held by 31 December 2027. One code per person and per event. We check that you follow @lisbonbbq when you use the code.',
@@ -66,7 +63,6 @@ const COPY = {
     err: {
       invalid_email: 'Check your email: it looks incomplete.',
       invalid_instagram: 'Check your Instagram username: only letters, numbers, dots and _.',
-      must_follow: 'To get the code, follow @lisbonbbq and tick the box.',
       instagram_used: "This Instagram account already requested a code with another email. If that wasn't you, write to pitmasters@lisbonbbq.pt.",
       already_used: 'The code for this email has already been used.',
       default: "We couldn't send the code. Try again shortly or write to pitmasters@lisbonbbq.pt.",
@@ -79,9 +75,10 @@ const stepNo = 'shrink-0 w-10 h-10 bg-bbq-black text-bbq-yellow font-black text-
 
 export const OfferView: React.FC<{ lang: Lang }> = ({ lang }) => {
   const t = COPY[lang];
-  const [email, setEmail] = useState('');
+  // Email de quem clicou na newsletter (posto por index.html). Continua editável:
+  // quem recebeu o email reencaminhado troca pelo seu.
+  const [email, setEmail] = useState<string>(() => (window as any).lbbqOfferEmail || '');
   const [instagram, setInstagram] = useState('');
-  const [follows, setFollows] = useState(false);
   const [website, setWebsite] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -98,14 +95,13 @@ export const OfferView: React.FC<{ lang: Lang }> = ({ lang }) => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (state === 'sending') return;
-    if (!follows) return setError('must_follow');
     setError(null);
     setState('sending');
     try {
       const r = await fetch('/api/save-lead?task=offer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, instagram, follows, lang, website }),
+        body: JSON.stringify({ email, instagram, lang, website }),
       });
       if (!r.ok) {
         const body = await r.json().catch(() => ({}));
@@ -125,7 +121,7 @@ export const OfferView: React.FC<{ lang: Lang }> = ({ lang }) => {
       <div className="max-w-6xl mx-auto px-4 py-10 md:py-20 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
         <div>
           <p className="inline-block bg-bbq-red text-white font-black uppercase text-sm px-4 py-2 mb-6">{t.tag}</p>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-[1.12] text-balance mb-6">{t.h1}</h1>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-[1.2] text-balance mb-6">{t.h1}</h1>
           <p className="text-lg md:text-xl font-medium max-w-xl">{t.intro}</p>
         </div>
 
@@ -164,10 +160,6 @@ export const OfferView: React.FC<{ lang: Lang }> = ({ lang }) => {
               <label htmlFor="offer-email" className="block font-bold mt-4 mb-1">{t.email}</label>
               <input id="offer-email" type="email" autoComplete="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.emailPh} aria-invalid={error === 'invalid_email'} />
               <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
-              <label className="flex items-center gap-3 mt-5 font-bold cursor-pointer">
-                <input type="checkbox" checked={follows} onChange={(e) => setFollows(e.target.checked)} className="w-6 h-6 shrink-0 accent-bbq-red" />
-                {t.follows}
-              </label>
               {error && <p role="alert" className="mt-5 border-l-4 border-bbq-red bg-bbq-cream px-4 py-3 font-bold">{t.err[error] || t.err.default}</p>}
               <button type="submit" disabled={state === 'sending'} className="mt-6 w-full flex items-center justify-center gap-3 bg-bbq-red text-white px-6 py-4 text-lg font-black uppercase border-4 border-bbq-black shadow-hard hover:bg-bbq-black transition-colors disabled:opacity-70">
                 {state === 'sending' && <Loader2 className="animate-spin" size={20} aria-hidden />}

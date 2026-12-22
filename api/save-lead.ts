@@ -179,7 +179,7 @@ function confirmationEmail(lead: any, lang: "pt" | "en" = "pt") {
 }
 
 // ─── Código de oferta (/oferta) ──────────────────────────────────────────────
-// POST /api/save-lead?task=offer { email, instagram, follows, lang }
+// POST /api/save-lead?task=offer { email, instagram, lang }
 // Vive nesta função porque o projeto já está nas 12 funções do plano Hobby e os
 // imports para fora de cada rota não são traçados (ver nota no topo).
 // O código só segue por email, nunca na resposta: assim ninguém o obtém
@@ -265,7 +265,6 @@ async function requestOffer(req: any, res: any) {
   const lang: "pt" | "en" = b.lang === "en" ? "en" : "pt";
   if (email.length > 200 || !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(email)) return res.status(400).json({ error: "invalid_email" });
   if (!instagram) return res.status(400).json({ error: "invalid_instagram" });
-  if (b.follows !== true) return res.status(400).json({ error: "must_follow" });
 
   const find = () => supabase.from("offer_codes").select("id, code, status, email_sent_at")
     .eq("campaign", OFFER_CAMPAIGN).eq("email", email).maybeSingle();

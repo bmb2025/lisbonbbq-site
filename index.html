@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt">
   <head>
+    <!-- Newsletters: /oferta#email=… traz o email de quem clicou, para preencher o
+         formulário (OfferView.tsx). Vai depois do # para não chegar ao servidor, e sai
+         do endereço aqui, antes de qualquer ferramenta de medição poder lê-lo. -->
+    <script>
+      (function () {
+        if (location.hash.indexOf('#email=') !== 0) return;
+        try {
+          var e = decodeURIComponent(location.hash.slice(7));
+          if (/^[^\s@<>"{}]+@[^\s@<>"{}]+\.[^\s@<>"{}]+$/.test(e)) window.lbbqOfferEmail = e;
+        } catch (err) {}
+        history.replaceState(null, '', location.pathname + location.search);
+      })();
+    </script>
     <!-- Google tag (gtag.js): a fila (dataLayer, consentimento, configs) é montada já,
          mas as bibliotecas só são descarregadas mais abaixo, fora do caminho crítico -->
     <script>
