@@ -79,7 +79,9 @@ const stepNo = 'shrink-0 w-10 h-10 bg-bbq-black text-bbq-yellow font-black text-
 
 export const OfferView: React.FC<{ lang: Lang }> = ({ lang }) => {
   const t = COPY[lang];
-  const [email, setEmail] = useState('');
+  // Email de quem clicou na newsletter (posto por index.html). Continua editável:
+  // quem recebeu o email reencaminhado troca pelo seu.
+  const [email, setEmail] = useState<string>(() => (window as any).lbbqOfferEmail || '');
   const [instagram, setInstagram] = useState('');
   const [follows, setFollows] = useState(false);
   const [website, setWebsite] = useState('');
@@ -125,7 +127,7 @@ export const OfferView: React.FC<{ lang: Lang }> = ({ lang }) => {
       <div className="max-w-6xl mx-auto px-4 py-10 md:py-20 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
         <div>
           <p className="inline-block bg-bbq-red text-white font-black uppercase text-sm px-4 py-2 mb-6">{t.tag}</p>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-[1.12] text-balance mb-6">{t.h1}</h1>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-[1.2] text-balance mb-6">{t.h1}</h1>
           <p className="text-lg md:text-xl font-medium max-w-xl">{t.intro}</p>
         </div>
 
