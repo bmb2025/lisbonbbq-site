@@ -166,6 +166,10 @@ export interface EventRecord {
   referral_intro: string | null;
   socials: { key: string; label: string; url: string }[] | null;
   published: boolean;
+  // Versão pós-evento (opcionais; podem faltar se a migração não tiver corrido).
+  past_image_url?: string | null;
+  past_message?: string | null;
+  offer_url?: string | null;
   translations: EventTranslations | null;
 }
 
@@ -183,6 +187,7 @@ export interface EventTranslationContent {
   side_panel?: SidePanelItem[];
   playlist_intro?: string;
   referral_intro?: string;
+  past_message?: string;
   allergy_contact_note?: string;
   menu_items?: Record<string, { name?: string; description?: string }>;
 }
