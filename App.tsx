@@ -5,7 +5,7 @@ import { Seo, SeoFor } from './components/Seo';
 import { Footer } from './components/Footer';
 import {
   HomePage, ProposalView, LegalView, FAQView, QuemSomosView, CorporateView, SmallEventsView,
-  BlogList, ArticleDetail, BlogAdmin, EventPageView, NotFoundView, WorkshopView,
+  BlogList, ArticleDetail, BlogAdmin, EventPageView, NotFoundView, WorkshopView, OfferView,
 } from './routes';
 import { ADD_ONS, LOCATIONS, DEFAULT_ASSETS, BRAZILIAN_MENUS, PORTUGUESE_MENUS, ARGENTINIAN_MENUS, OWN_LOCATION_ID, OWN_LOCATION_NAME } from './constants';
 import { BookingState, CartItem, DailyWeather, Article } from './types';
@@ -482,6 +482,7 @@ const App: React.FC = () => {
         <Route path="/quem-somos" element={<><SeoFor path="/quem-somos" /><Header setView={setView} lang={lang} setLang={setLang} /><QuemSomosView lang={lang} onBack={() => setView('booking')} /><Footer setView={setView} lang={lang} /></>} />
         <Route path="/proposal" element={<><Header setView={setView} lang={lang} setLang={setLang} /><ProposalView onReturn={() => setView('booking')} assets={customAssets} booking={booking} cart={cart} lang={lang} /><Footer setView={setView} lang={lang} /></>} />
         <Route path="/workshop" element={<>{lang === 'en' ? <Seo path="/workshop" title="Barbecue Workshop in Lisbon | Learn to Grill | LisbonBBQ" description="Hands-on barbecue workshop in Lisbon: 3 hours around the fire, embers, picanha and getting the doneness right, with a meal at the long table. Join the waiting list." /> : <SeoFor path="/workshop" />}<Header setView={setView} lang={lang} setLang={setLang} /><WorkshopView lang={lang} /><Footer setView={setView} lang={lang} /></>} />
+        <Route path="/oferta" element={<><title>{lang === 'pt' ? 'Código de oferta' : 'Offer code'} | LisbonBBQ</title><meta name="robots" content="noindex" /><Header setView={setView} lang={lang} setLang={setLang} /><OfferView lang={lang} /><Footer setView={setView} lang={lang} /></>} />
         <Route path="/privacy" element={<><SeoFor path="/privacy" /><Header setView={setView} lang={lang} setLang={setLang} /><LegalView type="privacy" lang={lang} onBack={() => setView('booking')} /><Footer setView={setView} lang={lang} /></>} />
         <Route path="/terms" element={<><SeoFor path="/terms" /><Header setView={setView} lang={lang} setLang={setLang} /><LegalView type="terms" lang={lang} onBack={() => setView('booking')} /><Footer setView={setView} lang={lang} /></>} />
         <Route path="/faqs" element={<><SeoFor path="/faqs" /><Header setView={setView} lang={lang} setLang={setLang} /><FAQView lang={lang} onBack={() => setView('booking')} /><Footer setView={setView} lang={lang} /></>} />

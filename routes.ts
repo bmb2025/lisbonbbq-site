@@ -10,6 +10,7 @@ const loaders = {
   about: () => import('./components/QuemSomosView'),
   proposal: () => import('./components/ProposalView'),
   workshop: () => import('./components/WorkshopView'),
+  offer: () => import('./components/OfferView'),
   legal: () => import('./components/LegalView'),
   faqs: () => import('./components/FAQView'),
   smallEvents: () => import('./components/SmallEventsView'),
@@ -25,6 +26,7 @@ export const ArticleDetail = lazy(() => loaders.blog().then((m) => ({ default: m
 export const QuemSomosView = lazy(() => loaders.about().then((m) => ({ default: m.QuemSomosView })));
 export const ProposalView = lazy(() => loaders.proposal().then((m) => ({ default: m.ProposalView })));
 export const WorkshopView = lazy(() => loaders.workshop().then((m) => ({ default: m.WorkshopView })));
+export const OfferView = lazy(() => loaders.offer().then((m) => ({ default: m.OfferView })));
 export const LegalView = lazy(() => loaders.legal().then((m) => ({ default: m.LegalView })));
 export const FAQView = lazy(() => loaders.faqs().then((m) => ({ default: m.FAQView })));
 export const SmallEventsView = lazy(() => loaders.smallEvents().then((m) => ({ default: m.SmallEventsView })));
@@ -43,6 +45,7 @@ export function preloadRoute(pathname: string): Promise<unknown> {
   if (path === '/quem-somos') return loaders.about();
   if (path === '/proposal') return loaders.proposal();
   if (path === '/workshop') return loaders.workshop();
+  if (path === '/oferta') return loaders.offer();
   if (path === '/privacy' || path === '/terms') return loaders.legal();
   if (path === '/faqs') return loaders.faqs();
   if (path === '/espaco-para-eventos-pequenos') return loaders.smallEvents();
